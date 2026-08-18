@@ -11,6 +11,9 @@
     <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8">
     <img src="https://img.shields.io/badge/FastAPI-0.115%2B-009688?logo=fastapi&logoColor=white" alt="FastAPI">
     <img src="https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white" alt="SQLite">
+    <a href="LICENSE">
+    <img src="https://img.shields.io/badge/License-AGPL--3.0-blue" alt="AGPL-3.0-only">
+    </a>
   </p>
 
   <p>
@@ -135,3 +138,12 @@ python -m unittest discover -s tests -v
 | [`nonebot-plugin-rollpig-plus`](https://github.com/Felis2026/nonebot-plugin-rollpig-plus) | NoneBot 的 RollPig Plus 群聊收集、成长与互动插件 |
 | [`rollpig-resources`](https://github.com/Felis2026/rollpig-resources) | 公有小猪、EX 差分、Overlay 与共享资源 |
 | [`rollpig-cloud`](https://github.com/Felis2026/rollpig-cloud) | 多 Bot 场景下可选的云端状态同步服务 |
+
+
+## 📄 许可证
+
+RollPig Web 以 [GNU Affero General Public License v3.0](LICENSE)
+（`AGPL-3.0-only`）发布。
+
+修改、再分发或基于本项目提供网络服务时，请遵守 AGPLv3；
+项目来源与署名要求见 [NOTICE](NOTICE)。
