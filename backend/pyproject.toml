@@ -1,0 +1,20 @@
+[project]
+name = "rollpig-submissions-api"
+version = "0.1.0"
+description = "Minimal RollPig submission API"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1.0",
+  "Pillow>=10.4,<12.0",
+  "python-multipart>=0.0.9,<1.0",
+  "uvicorn[standard]>=0.30,<1.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "httpx>=0.27,<1.0",
+]
+
+# 本地运行会创建 data/ 与 uploads/；明确只打包 app，避免 setuptools 将运行目录误识别为源码包。
+[tool.setuptools.packages.find]
+include = ["app*"]

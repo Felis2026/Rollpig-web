@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+@import 'tailwindcss';
+
+:root {
+  --pink-50: #fff5f8;
+  --pink-100: #ffe4ec;
+  --pink-200: #ffc9d9;
+  --pink-300: #ffa6c1;
+  --pink-400: #ff7ba5;
+  --pink-500: #f9548a;
+  --pink-600: #e83e77;
+  --ink: #4a3540;
+  --ink-soft: #8a6b78;
+}
+
+@theme inline {
+  --font-display: 'ZCOOL KuaiLe', 'Baloo 2', 'Noto Sans SC', sans-serif;
+  --font-sans: 'Nunito', 'Noto Sans SC', sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+}
+
+body {
+  font-family: 'Nunito', 'Noto Sans SC', sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+
+.font-display {
+  font-family: 'ZCOOL KuaiLe', 'Baloo 2', 'Noto Sans SC', sans-serif;
+}
+.font-brand {
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+}
+
+/* Hide scrollbars until scrolling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+*:hover {
+  scrollbar-color: var(--pink-200) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 999px;
+}
+:hover::-webkit-scrollbar-thumb {
+  background: var(--pink-200);
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-14px) rotate(-2deg); }
+}
+@keyframes pop {
+  0% { transform: scale(0.9); opacity: 0; }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-floaty { animation: floaty 5s ease-in-out infinite; }
+.animate-pop { animation: pop 0.35s ease-out both; }

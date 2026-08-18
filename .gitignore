@@ -1,0 +1,72 @@
+# Secrets
+.env
+.env.local
+.env.*
+*.env
+!.env.example
+
+# Dependencies / build
+node_modules/
+dist/
+.vite/
+.figma/
+*.tsbuildinfo
+
+# Python
+backend/.venv/
+backend/**/__pycache__/
+*.py[cod]
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.hypothesis/
+
+# Runtime data
+backend/data/
+backend/uploads/
+backend/backend/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Temp / backup
+.bak/
+*.bak
+*.tmp
+*.log
+logs/
+
+# Local certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
+*.crt
+id_rsa
+id_ed25519
+secrets/
+
+# Test/cache
+.pytest_cache/
+.coverage
+htmlcov/
+coverage/
+
+# Workstation metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Deployment copies of environment files; only documented *.example templates are versioned.
+/deploy/env/*.env
+!/deploy/env/*.env.example

@@ -1,0 +1,49 @@
+# 将 rollpig.example.com 替换为实际域名，并由服务器既有 TLS 配置提供 443 监听与证书。
+server {
+    listen 80;
+    server_name rollpig.example.com;
+
+    root /srv/rollpig-web/current/dist;
+    index index.html;
+    client_max_body_size 40m;
+
+    # 同域反代：前端构建时把 VITE_ROLLPIG_SUBMISSIONS_API_BASE_URL 设为站点根 URL。
+    # 不暴露 uploads/；全部投稿图片都经后端状态与归属校验。
+    location = /healthz {
+        proxy_pass http://127.0.0.1:18080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location ^~ /v1/ {
+        proxy_pass http://127.0.0.1:18080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # 同步审核可能等待供应商响应；超过服务端超时会安全标记 ERROR，不会公开。
+        proxy_connect_timeout 10s;
+        proxy_read_timeout 45s;
+        proxy_send_timeout 45s;
+    }
+
+    # Vite 生成的带 hash 资源可长期缓存；HTML 保持短缓存以便首发后更新。
+    location ~* ^/assets/.+\.(?:css|js|png|jpe?g|webp|gif|svg|woff2?)$ {
+        try_files $uri =404;
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
+    # React Router 的前端路由回退。
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

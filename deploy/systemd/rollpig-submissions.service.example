@@ -1,0 +1,25 @@
+[Unit]
+Description=RollPig Submissions API
+After=network.target
+
+[Service]
+Type=simple
+User=rollpig
+Group=rollpig
+WorkingDirectory=/opt/rollpig-web/backend
+EnvironmentFile=/etc/rollpig-web/rollpig-submissions.env
+# SQLite、审核结果和私有上传都不应因系统默认 umask 而被其他本机用户读取。
+UMask=0077
+# SQLite 写入与同步审核保持单进程，避免多 worker 竞争同一个本地文件数据库。
+ExecStart=/opt/rollpig-web/backend/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 18080 --workers 1 --proxy-headers
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/var/lib/rollpig-submissions
+
+[Install]
+WantedBy=multi-user.target
