@@ -1,0 +1,21 @@
+services:
+  rollpig_web_api:
+    image: rollpig-web-api:0.1.0-runtime
+    build:
+      # 首次部署和运行时依赖变更时，current 指向待运行的后端 release。
+      context: ./current
+      dockerfile: Dockerfile
+    container_name: rollpig_web_api
+    restart: unless-stopped
+    env_file:
+      # 生产密钥只留在宿主机；绝不能随 release 包或 GitHub Actions 上传。
+      - ${ROLLPIG_SUBMISSIONS_ENV_FILE:-/etc/rollpig-web/rollpig-submissions.env}
+    volumes:
+      # 普通 Python 源码更新仅切换 current 并重建容器，不重新 build 镜像。
+      - ./current/app:/app/app:ro
+      # 运行数据永久独立于 releases；前端或后端回滚均不得触碰这些目录。
+      - /var/lib/rollpig-submissions/data:/var/lib/rollpig-submissions/data
+      - /var/lib/rollpig-submissions/uploads:/var/lib/rollpig-submissions/uploads
+    ports:
+      - "127.0.0.1:18080:8000"
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

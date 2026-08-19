@@ -1,9 +1,12 @@
 # 将 rollpig.example.com 替换为实际域名，并由服务器既有 TLS 配置提供 443 监听与证书。
+# 此示例只新增根站点、/v1/ 和 /healthz；现有 /api/、/resources/、/help/ location
+# 分别继续指向 Cloud、Resources 与帮助站，禁止在此处改写或覆盖它们。
 server {
     listen 80;
     server_name rollpig.example.com;
 
-    root /srv/rollpig-web/current/dist;
+    # 1Panel OpenResty 已将宿主机 www 目录挂载为 /www；不要改容器挂载。
+    root /www/sites/pig.felislab.cc/index/web;
     index index.html;
     client_max_body_size 40m;
 

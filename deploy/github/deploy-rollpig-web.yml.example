@@ -1,0 +1,86 @@
+name: Deploy RollPig Web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: rollpig-web-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.ROLLPIG_WEB_DEPLOY_HOST }}
+      DEPLOY_PORT: ${{ secrets.ROLLPIG_WEB_DEPLOY_PORT }}
+      DEPLOY_USER: ${{ secrets.ROLLPIG_WEB_DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.ROLLPIG_WEB_DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.ROLLPIG_WEB_DEPLOY_KNOWN_HOSTS }}
+      DEPLOY_PUBLIC_URL: ${{ vars.ROLLPIG_WEB_DEPLOY_PUBLIC_URL }}
+      FRONTEND_ROOT: /opt/1panel/apps/openresty/openresty/www/sites/pig.felislab.cc
+      BACKEND_ROOT: /srv/rollpig-web/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install and verify frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec tsc --noEmit
+          pnpm run build
+
+      - name: Verify backend source
+        run: python -m compileall -q backend/app
+
+      - name: Validate deployment secrets
+        shell: bash
+        run: |
+          set -eu
+          for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            test -n "${!name:-}" || { echo "Missing GitHub Actions secret: $name" >&2; exit 1; }
+          done
+
+      - name: Create release artifacts
+        run: |
+          tar -C dist -czf "/tmp/rollpig-web-frontend-${GITHUB_SHA}.tar.gz" .
+          sh deploy/backend/create-package.sh "/tmp/rollpig-web-backend-${GITHUB_SHA}.tar.gz"
+
+      - name: Configure SSH
+        shell: bash
+        run: |
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+      - name: Upload and activate releases
+        shell: bash
+        run: |
+          set -eu
+          target="$DEPLOY_USER@$DEPLOY_HOST"
+          ssh -p "$DEPLOY_PORT" "$target" "mkdir -p '$FRONTEND_ROOT/releases/$GITHUB_SHA/dist' '$FRONTEND_ROOT/.deploy' '$BACKEND_ROOT/.deploy'"
+          scp -P "$DEPLOY_PORT" \
+            "/tmp/rollpig-web-frontend-${GITHUB_SHA}.tar.gz" \
+            "/tmp/rollpig-web-backend-${GITHUB_SHA}.tar.gz" \
+            "$target:/tmp/"
+          ssh -p "$DEPLOY_PORT" "$target" "tar -xzf '/tmp/rollpig-web-frontend-${GITHUB_SHA}.tar.gz' -C '$FRONTEND_ROOT/releases/$GITHUB_SHA/dist' && '$FRONTEND_ROOT/.deploy/activate-frontend-release.sh' '$FRONTEND_ROOT' '$GITHUB_SHA' 5 && '$BACKEND_ROOT/.deploy/apply-release.sh' '/tmp/rollpig-web-backend-${GITHUB_SHA}.tar.gz' '$GITHUB_SHA'"
+
+      - name: Verify public site
+        if: ${{ env.DEPLOY_PUBLIC_URL != '' }}
+        run: curl --fail --silent --show-error --retry 5 --retry-delay 3 "$DEPLOY_PUBLIC_URL" > /dev/null

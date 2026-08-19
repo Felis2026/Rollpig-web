@@ -12,6 +12,9 @@ dist/
 .figma/
 *.tsbuildinfo
 
+# Docker Compose production copy; only backend/docker-compose.yml.example is public.
+/backend/docker-compose.yml
+
 # Python
 backend/.venv/
 backend/**/__pycache__/

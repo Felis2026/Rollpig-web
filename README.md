@@ -110,7 +110,12 @@ FastAPI
 └─ SQLite + 私有上传目录
 ```
 
-首次部署所需的环境变量模板、systemd 服务、OpenResty 配置和验收清单见：
+前端在本地或未来 CI 构建后以不可变 release 发布；OpenResty 直接读取
+`/opt/1panel/apps/openresty/openresty/www/sites/pig.felislab.cc/current/dist`。
+投稿 API 以 Docker Compose 运行，代码 release
+与 SQLite、uploads、生产密钥完全分离。生产服务器不需要 Node、pnpm、Python 或 venv。
+
+首次部署所需的 Docker Compose、环境变量模板、OpenResty 配置和验收清单见：
 
 [`deploy/README.md`](deploy/README.md)
 

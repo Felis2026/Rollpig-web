@@ -1,0 +1,2 @@
+# 发布脚本在 Linux 服务器运行，必须保持 LF；避免 Windows checkout 引入 CRLF。
+*.sh text eol=lf
