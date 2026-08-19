@@ -1,30 +1,48 @@
-import { useEffect, useState } from "react"
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useState,
+  type ComponentType,
+} from "react"
 import {
   createBrowserRouter,
   RouterProvider,
   Outlet,
   useLocation,
   useNavigate,
-  redirect,
 } from "react-router"
-import { useSharedOutlet, type SharedOutletContext } from "@/app/outletContext"
+import { type SharedOutletContext } from "@/app/outletContext"
 import {
   createConfiguredSubmissionsApi,
   type SubmissionsApi,
 } from "@/api/submissions"
 import { Pig } from "@/components/Pig"
 import { SiteLogo } from "@/components/SiteLogo"
-import { Gallery } from "@/components/submissions/Gallery"
 import { loadLocalRecords } from "@/features/submissions/localRecords"
 import type { LocalRecord } from "@/features/submissions/types"
-import HomePage from "@/pages/HomePage"
-import PigCatalogPage from "@/pages/PigCatalogPage"
-import SubmitPage from "@/pages/SubmitPage"
 
-/* ---------- Submissions page (「大家的小猪」) ---------- */
-function SubmissionsPage() {
-  const { api, records } = useSharedOutlet()
-  return <Gallery api={api} records={records} />
+const HomePage = lazy(() => import("@/pages/HomePage"))
+const PigCatalogPage = lazy(() => import("@/pages/PigCatalogPage"))
+const SubmitPage = lazy(() => import("@/pages/SubmitPage"))
+const SubmissionsPage = lazy(() => import("@/pages/SubmissionsPage"))
+const NotFoundPage = lazy(() => import("@/pages/NotFoundPage"))
+
+/** 路由按页面加载期间保持与站点一致的轻量占位，避免突兀的空白屏。 */
+function PageLoading() {
+  return (
+    <div className="flex min-h-80 items-center justify-center py-16 text-sm font-bold text-[var(--ink-soft)]">
+      小猪正在赶来…
+    </div>
+  )
+}
+
+function loadPage(Page: ComponentType) {
+  return () => (
+    <Suspense fallback={<PageLoading />}>
+      <Page />
+    </Suspense>
+  )
 }
 
 /* ---------- Shared layout: public nav + footer + cross-page state ---------- */
@@ -149,11 +167,11 @@ const router = createBrowserRouter([
     path: "/",
     Component: RootLayout,
     children: [
-      { index: true, Component: HomePage },
-      { path: "pigs", Component: PigCatalogPage },
-      { path: "submit", Component: SubmitPage },
-      { path: "submissions", Component: SubmissionsPage },
-      { path: "*", loader: () => redirect("/") },
+      { index: true, Component: loadPage(HomePage) },
+      { path: "pigs", Component: loadPage(PigCatalogPage) },
+      { path: "submit", Component: loadPage(SubmitPage) },
+      { path: "submissions", Component: loadPage(SubmissionsPage) },
+      { path: "*", Component: loadPage(NotFoundPage) },
     ],
   },
 ])
