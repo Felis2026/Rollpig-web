@@ -24,6 +24,8 @@ jobs:
       DEPLOY_SSH_KEY: ${{ secrets.ROLLPIG_WEB_DEPLOY_SSH_KEY }}
       DEPLOY_KNOWN_HOSTS: ${{ secrets.ROLLPIG_WEB_DEPLOY_KNOWN_HOSTS }}
       DEPLOY_PUBLIC_URL: ${{ vars.ROLLPIG_WEB_DEPLOY_PUBLIC_URL }}
+      # Vite 在构建时固化此公开地址；同域 /v1/ 反代不能依赖运行时环境变量。
+      VITE_ROLLPIG_SUBMISSIONS_API_BASE_URL: ${{ vars.ROLLPIG_WEB_DEPLOY_PUBLIC_URL }}
       FRONTEND_ROOT: /opt/1panel/apps/openresty/openresty/www/sites/pig.felislab.cc
       BACKEND_ROOT: /srv/rollpig-web/backend
     steps:
@@ -55,6 +57,7 @@ jobs:
           for name in DEPLOY_HOST DEPLOY_PORT DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
             test -n "${!name:-}" || { echo "Missing GitHub Actions secret: $name" >&2; exit 1; }
           done
+          test -n "${VITE_ROLLPIG_SUBMISSIONS_API_BASE_URL:-}" || { echo "Missing GitHub Actions variable: ROLLPIG_WEB_DEPLOY_PUBLIC_URL" >&2; exit 1; }
 
       - name: Create release artifacts
         run: |
