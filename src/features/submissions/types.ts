@@ -32,6 +32,7 @@ export type PublicSubmissionListItem = {
   imageUrl?: string
   contentStatus: ContentStatus
   reviewStatus: ReviewStatus
+  reviewNote?: string | null
   submittedAt: string
 }
 

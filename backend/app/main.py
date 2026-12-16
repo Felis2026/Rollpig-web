@@ -84,6 +84,7 @@ def to_public(row: sqlite3.Row, payload: dict[str, object], files: dict[str, str
         imageUrl=f"/v1/submissions/{row['id']}/assets/{asset_id}" if asset_id else None,
         contentStatus=row["content_status"],
         reviewStatus=row["review_status"],
+        reviewNote=row["review_note"] if "review_note" in row.keys() else None,
         submittedAt=row["created_at"],
     )
 

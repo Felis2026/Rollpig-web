@@ -114,6 +114,7 @@ class PublicSubmissionDto(BaseModel):
     imageUrl: str | None = None
     contentStatus: ContentStatus
     reviewStatus: ReviewStatus
+    reviewNote: str | None = None
     submittedAt: str
 
 

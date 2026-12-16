@@ -36,7 +36,8 @@ class SubmissionDatabase:
                     moderation_last_error TEXT,
                     moderation_result_json TEXT NOT NULL DEFAULT '{}',
                     moderation_lock TEXT,
-                    moderation_locked_at TEXT
+                    moderation_locked_at TEXT,
+                    review_note TEXT
                 )
                 """
             )
@@ -49,6 +50,7 @@ class SubmissionDatabase:
                 "moderation_result_json": "TEXT NOT NULL DEFAULT '{}'",
                 "moderation_lock": "TEXT",
                 "moderation_locked_at": "TEXT",
+                "review_note": "TEXT",
             }
             for name, definition in additions.items():
                 if name not in columns:
@@ -111,6 +113,16 @@ class SubmissionDatabase:
                 """UPDATE submissions SET content_status = ?, moderation_provider = ?, moderation_checked_at = ?, moderation_last_error = ?, moderation_result_json = ?, moderation_lock = NULL, moderation_locked_at = NULL WHERE id = ? AND moderation_lock = ?""",
                 (status, provider, checked_at, error, result_json, submission_id, lock_id),
             )
+
+    def update_review(self, submission_id: str, review_status: str, review_note: str | None = None) -> bool:
+        """更新人工编辑审核状态与公开说明。"""
+        normalized_note = (review_note or "").strip() or None
+        with closing(self.connect()) as connection, connection:
+            cursor = connection.execute(
+                "UPDATE submissions SET review_status = ?, review_note = ? WHERE id = ?",
+                (review_status, normalized_note, submission_id),
+            )
+            return cursor.rowcount > 0
 
     def retry_ids(self, status: str, pending_before: str | None, lock_before: str) -> list[str]:
         """列出可抢占的审核任务，包含锁已过期的异常中断任务。"""

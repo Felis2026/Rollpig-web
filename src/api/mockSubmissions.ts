@@ -34,6 +34,7 @@ const publicSubmissions: PublicSubmissionListItem[] = [
     author: "阿喵",
     contentStatus: "PASS",
     reviewStatus: "APPROVED",
+    reviewNote: "加急养猪中",
     submittedAt: "2026-08-15T12:00:00Z",
   },
   {

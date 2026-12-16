@@ -37,19 +37,43 @@ const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = {
   REJECTED: "未通过",
 }
 
+const REVIEW_STATUS_STYLES: Record<ReviewStatus, string> = {
+  PENDING: "bg-[var(--pink-100)] text-[var(--pink-500)]",
+  REVIEWING: "bg-sky-100 text-sky-600",
+  NEEDS_CHANGES: "bg-amber-100 text-amber-600",
+  APPROVED: "bg-emerald-100 text-emerald-600",
+  INCLUDED: "bg-emerald-100 text-emerald-700",
+  REJECTED: "bg-rose-100 text-rose-500",
+}
+
 type DisplaySubmission = PublicSubmissionListItem | PrivateSubmissionDetail
 
-function StatusTag({ contentStatus, reviewStatus }: DisplaySubmission) {
+function StatusTag({
+  contentStatus,
+  reviewStatus,
+  reviewNote,
+}: DisplaySubmission) {
   return (
     <div className="flex flex-col items-end gap-1 text-right">
-      <span
-        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${CONTENT_STATUS_STYLES[contentStatus]}`}
-      >
-        {CONTENT_STATUS_LABELS[contentStatus]}
-      </span>
-      <span className="text-[11px] font-bold text-[var(--ink-soft)]/70">
-        {REVIEW_STATUS_LABELS[reviewStatus]}
-      </span>
+      {contentStatus !== "PASS" && (
+        <span
+          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${CONTENT_STATUS_STYLES[contentStatus]}`}
+        >
+          {CONTENT_STATUS_LABELS[contentStatus]}
+        </span>
+      )}
+      {(contentStatus === "PASS" || reviewStatus !== "PENDING") && (
+        <span
+          className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${REVIEW_STATUS_STYLES[reviewStatus]}`}
+        >
+          {REVIEW_STATUS_LABELS[reviewStatus]}
+        </span>
+      )}
+      {reviewNote && (
+        <span className="text-xs font-bold text-[var(--pink-500)]">
+          {reviewNote}
+        </span>
+      )}
     </div>
   )
 }
@@ -90,7 +114,7 @@ function SubmissionCard({ submission }: { submission: DisplaySubmission }) {
             : submission.pigName}
           {submission.type === "EX 差分" && submission.exLevels.length > 0 && (
             <span className="ml-2 text-sm font-bold text-[var(--pink-500)]">
-              {submission.exLevels.join(" · ")}
+              {submission.exLevels.join(" ")}
             </span>
           )}
         </h3>
@@ -99,7 +123,7 @@ function SubmissionCard({ submission }: { submission: DisplaySubmission }) {
         </p>
         <div className="mt-3 flex items-center justify-between gap-3">
           <span className="text-xs text-[var(--ink-soft)]">
-            投稿者 · {submission.author}
+            投稿者：{submission.author}
           </span>
           <StatusTag {...submission} />
         </div>
@@ -275,8 +299,10 @@ export function Gallery({
                       {record.target || "未命名小猪"}
                     </span>
                   </div>
-                  <p className="mt-1 font-brand text-xs tracking-wide text-[var(--ink-soft)]">
-                    {record.id} · 查询码 {record.code} · {fmtTime(record.time)}
+                  <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 font-brand text-xs tracking-wide text-[var(--ink-soft)]">
+                    <span>{record.id}</span>
+                    <span>查询码 {record.code}</span>
+                    <span>{fmtTime(record.time)}</span>
                   </p>
                 </div>
                 <span className="shrink-0 text-xs font-bold text-[var(--ink-soft)]/60">

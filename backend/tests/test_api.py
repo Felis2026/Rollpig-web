@@ -109,6 +109,17 @@ class SubmissionApiTests(unittest.TestCase):
         self.assertEqual(asset.headers["content-type"], "image/png")
         self.assertEqual(self.client.get(f"/v1/submissions/{created['id']}/assets/{uuid4()}").status_code, 404)
 
+    def test_review_status_and_note_are_exposed_in_public_and_private_dtos(self) -> None:
+        api_main.build_moderation_service = lambda: PassingService()
+        created, _ = self.create()
+        self.assertTrue(api_main.DATABASE.update_review(str(created["id"]), "APPROVED", "加急养猪中"))
+        public = self.client.get("/v1/submissions").json()
+        self.assertEqual(public[0]["reviewStatus"], "APPROVED")
+        self.assertEqual(public[0]["reviewNote"], "加急养猪中")
+        private = self.client.get(f"/v1/submissions/private/{created['privateCode']}").json()
+        self.assertEqual(private["reviewStatus"], "APPROVED")
+        self.assertEqual(private["reviewNote"], "加急养猪中")
+
     def test_retry_error_but_not_review(self) -> None:
         created, _ = self.create()
         api_main.build_moderation_service = lambda: PassingService()
