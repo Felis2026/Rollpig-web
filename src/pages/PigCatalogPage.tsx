@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react"
 import { loadPigCatalog, type PigCatalog } from "@/api/resources"
 import { Pig } from "@/components/Pig"
 
-/** 展示 RollPig 公有基础包；此页不读取用户投稿，也不依赖投稿服务。 */
+/** 展示 RollPig 公有基础包；此页直接读取静态资源包，不依赖投稿审核服务。 */
 export default function PigCatalogPage() {
   const [catalog, setCatalog] = useState<PigCatalog | null>(null)
   const [query, setQuery] = useState("")
@@ -29,7 +29,12 @@ export default function PigCatalogPage() {
     const normalized = query.trim().toLowerCase()
     if (!normalized) return catalog?.pigs ?? []
     return (catalog?.pigs ?? []).filter((pig) =>
-      [pig.name, pig.id, pig.description]
+      [
+        pig.name,
+        pig.id,
+        pig.description,
+        ...(pig.creditDisplay?.searchTerms ?? []),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(normalized),
@@ -44,7 +49,7 @@ export default function PigCatalogPage() {
           猪猪图鉴
         </h1>
         <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--ink-soft)]">
-          收录自 RollPig 公有基础资源包的小猪，不包含用户投稿。
+          收录自 RollPig 公有基础资源包的小猪，包含已入驻的社区投稿小猪。
         </p>
         <div className="relative mx-auto mt-6 max-w-2xl">
           <svg
@@ -61,13 +66,14 @@ export default function PigCatalogPage() {
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索小猪名称、编号或描述"
+            aria-label="搜索小猪名称、编号、描述或创作者"
+            placeholder="搜索小猪名称、编号、描述或创作者"
             className="w-full rounded-full border-2 border-[var(--pink-200)] bg-white py-4 pl-14 pr-5 text-[15px] shadow-lg shadow-pink-100 outline-none transition placeholder:text-[var(--ink-soft)]/50 focus:border-[var(--pink-400)] focus:ring-4 focus:ring-[var(--pink-100)]"
           />
         </div>
         {catalog && (
           <p className="mt-4 text-xs font-bold text-[var(--pink-400)]">
-            已加载 {catalog.pigs.length} 只小猪 · 资源版本{" "}
+            已加载 {catalog.pigs.length} 只小猪，资源版本{" "}
             {catalog.resourceVersion}
           </p>
         )}
@@ -117,7 +123,7 @@ export default function PigCatalogPage() {
                   {pig.exLevels.length > 0 && (
                     <span className="rounded-full bg-[var(--pink-100)] px-2.5 py-0.5 text-xs font-bold text-[var(--pink-500)]">
                       EX{" "}
-                      {pig.exLevels.map((level) => `Lv.${level}`).join(" · ")}
+                      {pig.exLevels.map((level) => `Lv.${level}`).join(" ")}
                     </span>
                   )}
                 </div>
@@ -127,7 +133,31 @@ export default function PigCatalogPage() {
                 <p className="mt-3 flex-1 text-sm leading-relaxed text-[var(--ink-soft)]">
                   {pig.analysis}
                 </p>
-                <p className="mt-4 font-brand text-xs tracking-wide text-[var(--ink-soft)]/60">
+                {pig.creditDisplay && (
+                  <div className="mt-4 border-t-[0.5px] border-[var(--pink-200)]/70 pt-3">
+                    <p className="text-xs font-medium text-[var(--pink-400)]">
+                      {pig.creditDisplay.kicker}
+                    </p>
+                    <p className="mt-0.5 flex flex-wrap gap-x-1.5 gap-y-0.5 text-xs leading-relaxed text-[var(--ink-soft)]/80">
+                      {pig.creditDisplay.segments.map((segment, index) => (
+                        <span
+                          key={segment}
+                          className="inline-block max-w-full break-words"
+                        >
+                          {segment}
+                          {index < pig.creditDisplay!.segments.length - 1
+                            ? ","
+                            : ""}
+                        </span>
+                      ))}
+                    </p>
+                  </div>
+                )}
+                <p
+                  className={`${
+                    pig.creditDisplay ? "mt-2" : "mt-4"
+                  } font-brand text-xs tracking-wide text-[var(--ink-soft)]/60`}
+                >
                   {pig.id}
                 </p>
               </div>
